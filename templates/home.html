@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}Sterling Outsource Solution — UK BPO & Call Centre Outsourcing{% endblock %}
+
+{% block head %}
+<style>
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    color: #fff;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 40%, rgba(201,169,97,0.18) 0%, transparent 55%);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    padding: 80px 0;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,169,97,0.15); border: 1px solid rgba(201,169,97,0.3);
+    color: var(--gold); border-radius: 999px; padding: 6px 14px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 5vw, 72px);
+    font-weight: 700; line-height: 1.08;
+    margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-motto {
+    font-size: 18px; color: rgba(255,255,255,0.78);
+    line-height: 1.6; margin-bottom: 36px;
+    font-style: italic;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  /* metrics card */
+  .metrics-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(8px);
+  }
+  .metrics-dots { display: flex; gap: 7px; margin-bottom: 28px; }
+  .metrics-dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .metric-box {
+    background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 18px;
+  }
+  .metric-box.wide { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  .metric-label { font-size: 12px; color: rgba(255,255,255,0.55); margin-bottom: 6px; }
+  .metric-value { font-family: 'Playfair Display', serif; font-size: 30px; color: #fff; }
+  .metric-value.gold { color: var(--gold); }
+  .spin-ring {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2px dashed var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    animation: spin 12s linear infinite;
+  }
+  .spin-ring span { width: 30px; height: 30px; background: var(--gold); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SERVICES GRID */
+  .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .service-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px;
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .service-card::after {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 100px; height: 100px; background: rgba(201,169,97,0.06);
+    border-radius: 50%; transition: transform 0.4s;
+  }
+  .service-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: rgba(201,169,97,0.4); }
+  .service-card:hover::after { transform: scale(2); }
+  .service-icon {
+    width: 48px; height: 48px; border-radius: 10px;
+    background: rgba(201,169,97,0.10); display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; transition: background 0.25s;
+  }
+  .service-card:hover .service-icon { background: var(--gold); }
+  .service-icon svg { width: 22px; height: 22px; stroke: var(--gold); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
+  .service-card:hover .service-icon svg { stroke: var(--navy); }
+  .service-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .service-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* SOFTWARE SECTION */
+  .software-section { background: var(--navy); padding: 80px 0; }
+  .software-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 48px; }
+  .software-badge {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 22px 48px;
+    font-size: 18px; font-weight: 700; color: #fff;
+    letter-spacing: 0.5px; min-width: 200px; text-align: center;
+    transition: background 0.2s;
+  }
+  .software-badge:hover { background: rgba(255,255,255,0.12); }
+
+  /* MAP SECTION */
+  .map-section { background: var(--charcoal); }
+  .map-inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: center; }
+  .map-info-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px; margin-top: 24px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .map-info-item { display: flex; align-items: flex-start; gap: 14px; }
+  .map-info-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(201,169,97,0.10); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .map-info-icon svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 2; }
+  .map-info-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .map-info-val { font-size: 15px; font-weight: 600; color: var(--text); }
+  #office-map { height: 460px; border-radius: 16px; box-shadow: var(--shadow-lg); border: 2px solid var(--border); }
+
+  @media (max-width: 1024px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .metrics-card { display: none; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .map-inner { grid-template-columns: 1fr; }
+    #office-map { height: 320px; }
+  }
+  @media (max-width: 480px) { .services-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        UK-Based BPO Excellence
+      </div>
+      <h1>Elevate Your<br><span>Customer Experience.</span></h1>
+      <p class="hero-motto">"Connecting Businesses to Excellence — 24/7, Every Call, Every Customer."</p>
+      <div class="hero-actions">
+        <a href="/appointment" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          Book a Meeting
+        </a>
+        <a href="/services" class="btn btn-lg" style="border:2px solid rgba(255,255,255,0.25);color:#fff;background:transparent;">Explore Services</a>
+      </div>
+    </div>
+
+    <div class="metrics-card">
+      <div class="metrics-dots">
+        <span style="background:#ef4444aa"></span>
+        <span style="background:#eab308aa"></span>
+        <span style="background:#22c55eaa"></span>
+        <span style="margin-left:auto;font-size:11px;color:rgba(255,255,255,0.4);font-family:monospace;align-self:center">live_metrics_feed</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Average Answer Time</div>
+          <div class="metric-value">4.2s</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Resolution Rate</div>
+          <div class="metric-value gold">98.5%</div>
+        </div>
+        <div class="metric-box wide">
+          <div>
+            <div class="metric-label">Active Agents</div>
+            <div class="metric-value" style="font-size:22px">Online &amp; Ready</div>
+          </div>
+          <div class="spin-ring"><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" style="background:var(--charcoal)">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:52px">
+      <div class="section-label">Our Expertise</div>
+      <h2 class="section-title">Comprehensive BPO Solutions</h2>
+    </div>
+    <div class="services-grid">
+      {% set services = [
+        ('Data Privacy', 'No Data Breach', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+        ('Polite Interaction', 'Professional &amp; courteous', '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'),
+        ('Query Resolving', 'Fast &amp; accurate solutions', '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+        ('Call Handling', 'Inbound &amp; outbound', '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/>'),
+        ('Operations', 'Dispatcher &amp; Supervisor', '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>'),
+        ('24/7 Availability', 'Round-the-clock service', '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+        ('Order Taking', 'Booking Management', '<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/>'),
+        ('Taxi Dispatch', 'Specialised services', '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'),
+      ] %}
+      {% for title, desc, icon_path in services %}
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24">{{ icon_path | safe }}</svg>
+        </div>
+        <h4>{{ title }}</h4>
+        <p>{{ desc | safe }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center" style="margin-top:40px">
+      <a href="/services" class="btn btn-outline">View All Details</a>
+    </div>
+  </div>
+</section>
+
+<!-- SOFTWARE -->
+<section class="software-section">
+  <div class="container text-center">
+    <h2 class="serif" style="font-size:32px;color:#fff;margin-bottom:12px">Seamless Software Integration</h2>
+    <p style="color:rgba(255,255,255,0.65);max-width:560px;margin:0 auto;line-height:1.7">
+      Our team is fully trained and experienced with industry-leading dispatch and management software.
+    </p>
+    <div class="software-badges">
+      <div class="software-badge">Auto Cab 365</div>
+      <div class="software-badge">Cab 9</div>
+      <div class="software-badge">Ghost</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="section map-section">
+  <div class="container">
+    <div class="map-inner">
+      <div>
+        <div class="section-label">Our Headquarters</div>
+        <h2 class="section-title">Based in the Heart of the UK</h2>
+        <p class="section-sub">Operating from Stoke-on-Trent, we deliver premium outsourcing services with a clear, professional British standard.</p>
+        <div class="map-info-card">
+          <div class="map-info-item">
+            <div class="map-info-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+            </div>
+            <div>
+              <div class="map-info-label">Call Us</div>
+              <div class="map-info-val">0744-6250276</div>
+            </div>
+          </div>
+          <div class="map-info-item">
+            <div class="map-info-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="map-info-label">Email Us</div>
+              <div class="map-info-val">info.Sterlingoutsource@gmail.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="office-map"></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('office-map').setView([53.0027, -2.1794], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  // Fix leaflet default icon
+  delete L.Icon.Default.prototype._getIconUrl;
+  L.Icon.Default.mergeOptions({
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  });
+
+  L.marker([53.0027, -2.1794])
+    .addTo(map)
+    .bindPopup('<strong>Sterling Outsource Solution</strong><br>Bank Street Tunstall<br>Stoke-on-Trent ST6 5HW')
+    .openPopup();
+</script>
+{% endblock %}

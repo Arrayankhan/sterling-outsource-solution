@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Sterling Outsource Solution{% endblock %}
+
+{% block head %}
+<style>
+  .admin-bar {
+    background: var(--navy); padding: 24px 0; border-bottom: 1px solid var(--border);
+  }
+  .admin-bar-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .admin-bar h1 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold-light); }
+  .admin-bar p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .logout-link { font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; transition: color 0.2s, border-color 0.2s; }
+  .logout-link:hover { color: var(--gold); border-color: var(--gold); }
+
+  .dash-section { margin-bottom: 56px; }
+  .dash-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .dash-section-header h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--text); }
+  .dash-count { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+  table.data-table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 14px; min-width: 760px; }
+  table.data-table th {
+    text-align: left; padding: 14px 16px; background: var(--charcoal3);
+    color: var(--gold-light); font-weight: 700; font-size: 12px; letter-spacing: 0.5px;
+    text-transform: uppercase; border-bottom: 1px solid var(--border);
+  }
+  table.data-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+  table.data-table tr:last-child td { border-bottom: none; }
+  table.data-table tr:hover td { background: rgba(201,169,97,0.04); }
+  .cell-muted { color: var(--muted); font-size: 13px; }
+  .row-actions { display: flex; gap: 8px; white-space: nowrap; }
+  .action-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 6px;
+    border: 1px solid var(--border); transition: all 0.15s; cursor: pointer;
+    background: transparent; font-family: inherit;
+  }
+  .action-edit { color: var(--gold); }
+  .action-edit:hover { background: rgba(201,169,97,0.12); border-color: var(--gold); }
+  .action-delete { color: #fca5a5; }
+  .action-delete:hover { background: rgba(248,113,113,0.12); border-color: #fca5a5; }
+  .empty-row td { text-align: center; color: var(--muted); padding: 32px 16px; font-style: italic; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-bar">
+  <div class="container admin-bar-inner">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Manage appointments and customer enquiries</p>
+    </div>
+    <a href="{{ url_for('admin_logout') }}" class="logout-link">Log Out</a>
+  </div>
+</div>
+
+<div class="section container">
+
+  <!-- APPOINTMENTS -->
+  <div class="dash-section">
+    <div class="dash-section-header">
+      <div>
+        <h2>Appointments</h2>
+        <div class="dash-count">{{ appointments|length }} booking{{ '' if appointments|length == 1 else 's' }}</div>
+      </div>
+      <a href="{{ url_for('admin_appointment_add') }}" class="btn btn-primary">+ Add Appointment</a>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Date &amp; Time</th>
+            <th>Booked</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td><strong>{{ a.name }}</strong></td>
+            <td>{{ a.company_name }}</td>
+            <td>{{ a.email }}</td>
+            <td>{{ a.phone }}</td>
+            <td>{{ a.date }} <span class="cell-muted">{{ a.time }}</span></td>
+            <td class="cell-muted">{{ a.created_at }}</td>
+            <td>
+              <div class="row-actions">
+                <a href="{{ url_for('admin_appointment_edit', apt_id=a.id) }}" class="action-btn action-edit">Edit</a>
+                <form method="POST" action="{{ url_for('admin_appointment_delete', apt_id=a.id) }}"
+                      onsubmit="return confirm('Delete this appointment for {{ a.name }}? This cannot be undone.');" style="display:inline">
+                  <button type="submit" class="action-btn action-delete">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr class="empty-row"><td colspan="7">No appointments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="dash-section">
+    <div class="dash-section-header">
+      <div>
+        <h2>Customers</h2>
+        <div class="dash-count">{{ customers|length }} enquir{{ 'y' if customers|length == 1 else 'ies' }}</div>
+      </div>
+      <a href="{{ url_for('admin_customer_add') }}" class="btn btn-primary">+ Add Customer</a>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Subject</th>
+            <th>Message</th>
+            <th>Received</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td><strong>{{ c.name }}</strong></td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.phone or '—' }}</td>
+            <td>{{ c.subject or '—' }}</td>
+            <td class="cell-muted" style="max-width:260px">{{ c.message[:80] }}{{ '…' if c.message and c.message|length > 80 else '' }}</td>
+            <td class="cell-muted">{{ c.created_at }}</td>
+            <td>
+              <div class="row-actions">
+                <a href="{{ url_for('admin_customer_edit', cust_id=c.id) }}" class="action-btn action-edit">Edit</a>
+                <form method="POST" action="{{ url_for('admin_customer_delete', cust_id=c.id) }}"
+                      onsubmit="return confirm('Delete this customer record for {{ c.name }}? This cannot be undone.');" style="display:inline">
+                  <button type="submit" class="action-btn action-delete">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr class="empty-row"><td colspan="7">No customer enquiries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

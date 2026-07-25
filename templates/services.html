@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Our Services — Sterling Outsource Solution{% endblock %}
+
+{% block head %}
+<style>
+  .services-grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .svc-card { padding:32px; display:flex; flex-direction:column; gap:14px; }
+  .svc-header { display:flex; align-items:center; gap:18px; }
+  .svc-icon { width:56px; height:56px; border-radius:14px; background:var(--navy); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .svc-icon svg { width:26px; height:26px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .svc-title { font-size:19px; font-weight:700; color:var(--text); }
+  .svc-subtitle { font-size:12px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:1.5px; margin-top:2px; }
+  .svc-desc { color:var(--muted); font-size:15px; line-height:1.75; flex:1; }
+  .svc-footer { padding-top:16px; border-top:1px solid var(--border); font-size:13px; font-weight:600; color:#16a34a; display:flex; align-items:center; gap:7px; }
+  .svc-footer::before { content:'✓'; width:18px; height:18px; border-radius:50%; background:#dcfce7; display:inline-flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; }
+
+  .cta-banner { background:var(--gold); border-radius:24px; padding:64px 48px; text-align:center; position:relative; overflow:hidden; margin-top:64px; }
+  .cta-banner::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; background:rgba(255,255,255,0.12); border-radius:50%; }
+  .cta-banner h3 { font-family:'Playfair Display',serif; font-size:32px; font-weight:700; color:#1a1a2e; margin-bottom:14px; position:relative; }
+  .cta-banner p { color:rgba(26,26,46,0.75); font-size:17px; max-width:480px; margin:0 auto 32px; position:relative; line-height:1.65; }
+
+  @media(max-width:768px) { .services-grid{grid-template-columns:1fr;} .cta-banner{padding:40px 24px;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Our Services</h1>
+    <p>Tailored outsourcing solutions designed to optimise your operations and elevate your customer experience.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container" style="max-width:1100px">
+    <div class="services-grid">
+      {% set services = [
+        ('Data Privacy & Security', 'No Data Breach',
+         'We enforce strict compliance with data protection laws. Your business data and customer information are handled in secure environments, guaranteeing absolute confidentiality and peace of mind.',
+         '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+        ('Professional Interaction', 'Polite & Courteous',
+         'Every interaction is an extension of your brand. Our agents are extensively trained in corporate etiquette to ensure every caller feels valued, respected, and professionally handled.',
+         '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'),
+        ('Query Resolving', 'Fast Solutions',
+         'First-call resolution is our priority. We empower our staff with the knowledge and tools needed to solve complex customer queries quickly, reducing callbacks and increasing satisfaction.',
+         '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'),
+        ('Call Handling', 'Inbound & Outbound',
+         'High-volume call management without long queues. From general inquiries to complex support tickets, we handle your telephony infrastructure seamlessly.',
+         '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/>'),
+        ('Operations Management', 'Dispatch & Supervision',
+         'We don\'t just answer phones; we manage operations. Our trained dispatchers and supervisors actively manage your daily logistical flows directly within your software.',
+         '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>'),
+        ('24/7 Availability', 'Always Open',
+         'Business never sleeps, and neither do we. We provide round-the-clock coverage including weekends and holidays, ensuring you never miss a revenue opportunity.',
+         '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+        ('Order & Booking', 'Management',
+         'Accurate order taking and booking entry. We integrate directly with your CRM or scheduling software to ensure schedules are perfectly maintained without double-bookings.',
+         '<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/>'),
+        ('Taxi Dispatch Services', 'Specialised',
+         'Our specialty. We are deeply experienced in managing taxi dispatch operations using Auto Cab 365, Cab 9, and Ghost, maintaining fast dispatch times and happy passengers.',
+         '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'),
+      ] %}
+      {% for title, subtitle, desc, icon in services %}
+      <div class="card card-hover svc-card">
+        <div class="svc-header">
+          <div class="svc-icon"><svg viewBox="0 0 24 24">{{ icon | safe }}</svg></div>
+          <div>
+            <div class="svc-title">{{ title }}</div>
+            <div class="svc-subtitle">{{ subtitle }}</div>
+          </div>
+        </div>
+        <p class="svc-desc">{{ desc }}</p>
+        <div class="svc-footer">Included in customised packages</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="cta-banner">
+      <h3>Ready to upgrade your support?</h3>
+      <p>Let's discuss how Sterling Outsource Solution can integrate with your current operations to save costs and boost efficiency.</p>
+      <a href="/appointment" class="btn btn-navy btn-lg">Book a Consultation</a>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

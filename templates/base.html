@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Sterling Outsource Solution (SOS){% endblock %}</title>
+  <meta name="description" content="Sterling Outsource Solution — UK-based BPO call centre for order taking, booking, taxi dispatch and 24/7 call handling." />
+  <link rel="icon" href="{{ url_for('static', filename='images/sos-logo.jpg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet CSS (used on home page map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { max-width: 100%; }
+    address { font-style: normal; }
+
+    /* ===== CSS VARIABLES =====
+       Palette derived from the Sterling Outsource Solutions logo:
+       deep charcoal/black + antique gold ribbon accents. */
+    :root {
+      --navy:       #0e0d0b;   /* deepest near-black, used for footer / page-header / primary buttons */
+      --charcoal:   #16140f;   /* main page background */
+      --charcoal2:  #1e1c16;   /* card / panel background, one step lighter */
+      --charcoal3:  #29261e;   /* hover / elevated surface */
+      --gold:       #c9a961;   /* primary logo gold */
+      --gold-light: #e8d9a8;   /* bright highlight gold */
+      --gold-dark:  #8a7038;   /* deep shadow gold */
+      --bg:         var(--charcoal);
+      --card:       var(--charcoal2);
+      --border:     rgba(201,169,97,0.16);
+      --text:       #f3ede0;   /* warm off-white */
+      --muted:      #b8ac93;   /* warm muted gray-gold */
+      --radius: 12px;
+      --shadow: 0 2px 16px rgba(0,0,0,0.45);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    main { flex: 1; }
+
+    /* ===== TOP INFO BAR ===== */
+    .top-bar {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .top-bar a { color: inherit; }
+    .top-bar .contact-items { display: flex; gap: 24px; align-items: center; }
+    .top-bar .contact-items span { display: flex; align-items: center; gap: 6px; }
+    .top-bar .tagline { opacity: 0.85; font-style: italic; }
+    @media (max-width: 768px) { .top-bar .tagline { display: none; } }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: var(--charcoal2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-img { height: 56px; width: auto; display: block; border-radius: 6px; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--gold-light); letter-spacing: -1px; }
+    .logo-divider { width: 1px; height: 32px; background: var(--border); }
+    .logo-sub { font-size: 12px; color: var(--muted); line-height: 1.4; font-weight: 500; }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-size: 14px; font-weight: 600; color: var(--text);
+      transition: color 0.2s; padding: 4px 0;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); border-color: var(--gold); }
+    .nav-cta {
+      background: var(--gold); color: var(--navy); padding: 10px 22px;
+      border-radius: 8px; font-size: 14px; font-weight: 700;
+      transition: background 0.2s, transform 0.15s;
+      border: none; cursor: pointer;
+    }
+    .nav-cta:hover { background: var(--gold-light); color: var(--navy); transform: translateY(-1px); }
+
+    /* Dropdown */
+    .dropdown { position: relative; }
+    .dropdown-toggle {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 600; color: var(--text);
+      background: none; border: none; cursor: pointer;
+      padding: 4px 0; transition: color 0.2s;
+    }
+    .dropdown-toggle:hover { color: var(--gold); }
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--charcoal2); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      min-width: 180px; padding: 6px 0;
+      opacity: 0; visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    .dropdown-menu a {
+      display: block; padding: 10px 16px; font-size: 14px;
+      color: var(--text); transition: background 0.15s;
+    }
+    .dropdown-menu a:hover { background: var(--charcoal3); color: var(--gold); }
+
+    /* Mobile menu */
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; padding: 6px; }
+    .menu-toggle svg { width: 24px; height: 24px; stroke: var(--gold); }
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 0;
+      background: var(--charcoal2); border-top: 1px solid var(--border);
+      padding: 16px 24px 24px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      padding: 12px 0; font-size: 16px; font-weight: 600;
+      border-bottom: 1px solid var(--border); color: var(--text);
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a:hover { color: var(--gold); }
+    .mobile-cta {
+      margin-top: 16px; background: var(--gold); color: var(--navy);
+      text-align: center; padding: 14px; border-radius: 8px;
+      font-weight: 700; font-size: 16px;
+    }
+    @media (max-width: 900px) {
+      .nav-links, .nav-cta, .dropdown { display: none; }
+      .menu-toggle { display: block; }
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--navy);
+      color: rgba(243,237,224,0.82);
+      padding: 64px 0 0;
+      border-top: 1px solid var(--border);
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 48px; padding-bottom: 48px;
+    }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--gold-light); margin-bottom: 12px; }
+    .footer-tagline { font-size: 13px; line-height: 1.7; margin-bottom: 20px; }
+    .social-links { display: flex; gap: 12px; }
+    .social-links a {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(201,169,97,0.1); display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, color 0.2s; color: var(--text);
+    }
+    .social-links a:hover { background: var(--gold); color: var(--navy); }
+    .social-links svg { width: 16px; height: 16px; fill: currentColor; }
+    .footer-heading { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold-light); margin-bottom: 16px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 14px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-contact { display: flex; flex-direction: column; gap: 16px; }
+    .footer-contact-item { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
+    .footer-contact-item svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 2; flex-shrink: 0; margin-top: 2px; }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding: 20px 0; text-align: center;
+      font-size: 13px; color: rgba(243,237,224,0.45);
+    }
+    @media (max-width: 768px) {
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px; border-radius: 8px; font-weight: 600;
+      font-size: 15px; cursor: pointer; border: 2px solid transparent;
+      transition: all 0.2s; text-align: center;
+    }
+    .btn-primary { background: var(--gold); color: var(--navy); }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,169,97,0.35); }
+    .btn-navy { background: var(--navy); color: var(--text); border-color: var(--border); }
+    .btn-navy:hover { background: var(--charcoal3); transform: translateY(-1px); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--charcoal3); }
+    .btn-lg { padding: 14px 36px; font-size: 16px; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 14px; font-weight: 600; color: var(--text); }
+    .form-input, .form-textarea, .form-select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 15px; font-family: 'Inter', sans-serif;
+      background: var(--charcoal2); color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); opacity: 0.7; }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,97,0.15);
+      background: var(--charcoal3);
+    }
+    .form-textarea { resize: vertical; min-height: 120px; }
+    .form-error { font-size: 13px; color: #f38b8b; margin-top: 2px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+    /* ===== SECTION UTILS ===== */
+    .section { padding: 80px 0; }
+    .section-sm { padding: 48px 0; }
+    .section-label { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .section-sub { font-size: 16px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+    .text-center { text-align: center; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: var(--shadow);
+    }
+    .card-hover { transition: transform 0.25s, box-shadow 0.25s; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: rgba(201,169,97,0.35); }
+
+    /* ===== ALERT / FLASH ===== */
+    .alert { padding: 16px 20px; border-radius: 10px; font-size: 15px; margin-bottom: 20px; }
+    .alert-success { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #6ee7b7; }
+    .alert-error { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #fca5a5; }
+
+    /* ===== CHIPS / BADGES ===== */
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .chip-navy { background: rgba(243,237,224,0.06); color: var(--text); border: 1px solid var(--border); }
+    .chip-gold { background: rgba(201,169,97,0.15); color: var(--gold-light); border: 1px solid rgba(201,169,97,0.35); }
+
+    /* Pulse dot */
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.3); }
+    }
+
+    /* ===== PAGE HEADER BAND ===== */
+    .page-header {
+      background: var(--navy); color: var(--text);
+      padding: 64px 0; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .page-header::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(201,169,97,0.18) 0%, transparent 60%);
+    }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 44px; font-weight: 700; position: relative; color: var(--gold-light); }
+    .page-header p { color: rgba(243,237,224,0.75); font-size: 18px; margin-top: 12px; max-width: 560px; margin-left: auto; margin-right: auto; position: relative; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- TOP INFO BAR -->
+<div class="top-bar">
+  <div class="contact-items">
+    <span>
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+      <a href="tel:07446250276">0744-6250276</a>
+    </span>
+    <span>
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <a href="mailto:info.Sterlingoutsource@gmail.com">info.Sterlingoutsource@gmail.com</a>
+    </span>
+  </div>
+  <span class="tagline">Connecting Businesses to Excellence</span>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="/" class="logo">
+      <img src="{{ url_for('static', filename='images/sos-logo.jpg') }}" alt="Sterling Outsource Solutions" class="logo-img" />
+      <div class="logo-divider"></div>
+      <span class="logo-sub">Sterling Outsource<br>Solution</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a>
+      <a href="/about" class="{% if request.path == '/about' %}active{% endif %}">About</a>
+      <a href="/services" class="{% if request.path == '/services' %}active{% endif %}">Services</a>
+      <div class="dropdown">
+        <button class="dropdown-toggle">
+          Connect
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu">
+          <a href="/contact">Contact Us</a>
+          <a href="/appointment">Book a Meeting</a>
+        </div>
+      </div>
+      <a href="/appointment" class="btn btn-navy nav-cta">Book a Meeting</a>
+    </div>
+
+    <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg id="menu-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="/services">Services</a>
+    <a href="/contact">Contact Us</a>
+    <a href="/appointment" class="mobile-cta">Book a Meeting</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container" style="padding-top:16px">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">SOS</div>
+        <p class="footer-tagline">Sterling Outsource Solution.<br>Connecting Businesses to Excellence — 24/7, Every Call, Every Customer.</p>
+        <div class="social-links">
+          <a href="#" aria-label="Facebook">
+            <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+          <a href="#" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-linecap="round"/></svg>
+          </a>
+          <a href="#" aria-label="Twitter">
+            <svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Quick Links</h4>
+        <nav class="footer-links">
+          <a href="/">Home</a>
+          <a href="/about">About Us</a>
+          <a href="/services">Our Services</a>
+          <a href="/appointment">Book Meeting</a>
+          <a href="/contact">Contact</a>
+          <a href="/admin" style="opacity:0.45;margin-top:6px">Admin Login</a>
+        </nav>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Contact Info</h4>
+        <div class="footer-contact">
+          <div class="footer-contact-item">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+            <span>0744-6250276</span>
+          </div>
+          <div class="footer-contact-item">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>info.Sterlingoutsource@gmail.com</span>
+          </div>
+          <div class="footer-contact-item">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <address>Bank Street Tunstall,<br>Stoke-on-Trent, ST6 5HW<br>England, UK</address>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      &copy; {{ current_year }} Sterling Outsource Solution (SOS). All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toggleMenu() {
+    const m = document.getElementById('mobile-menu');
+    m.classList.toggle('open');
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

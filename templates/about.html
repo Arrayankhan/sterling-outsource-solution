@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}About Us — Sterling Outsource Solution{% endblock %}
+
+{% block head %}
+<style>
+  .about-hero { background: var(--navy); padding: 72px 0; text-align: center; position: relative; overflow: hidden; }
+  .about-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 60% 50%, rgba(201,169,97,0.15) 0%, transparent 60%); }
+  .about-hero h1 { font-family:'Playfair Display',serif; font-size:48px; color:#fff; position:relative; }
+  .about-hero p { color:rgba(255,255,255,0.72); font-size:18px; max-width:540px; margin:14px auto 0; position:relative; line-height:1.65; }
+
+  .story-card { padding: 48px 56px; }
+  .story-card h2 { font-family:'Playfair Display',serif; font-size:30px; color:var(--gold-light); margin-bottom:16px; }
+  .story-card p { color:var(--text); font-size:16px; line-height:1.8; margin-bottom:16px; }
+
+  .pillars { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin:36px 0; }
+  .pillar { background:var(--charcoal3); border:1px solid var(--border); border-radius:14px; padding:28px; text-align:center; }
+  .pillar svg { width:40px; height:40px; stroke:var(--gold); fill:none; stroke-width:2; margin-bottom:14px; }
+  .pillar h3 { font-weight:700; color:var(--text); margin-bottom:8px; }
+  .pillar p { font-size:13px; color:var(--muted); line-height:1.6; }
+
+  .why-list { padding-left:0; margin-top:12px; }
+  .why-list li { padding:10px 0; border-bottom:1px solid var(--border); font-size:16px; color:var(--text); display:flex; align-items:flex-start; gap:10px; line-height:1.6; }
+  .why-list li:last-child { border-bottom:none; }
+  .check { width:20px; height:20px; border-radius:50%; background:rgba(201,169,97,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+  .check::after { content:'✓'; font-size:11px; font-weight:700; color:var(--gold); }
+
+  @media(max-width:768px) { .pillars{grid-template-columns:1fr;} .story-card{padding:28px 20px;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <div class="container">
+    <h1>About SOS</h1>
+    <p>Sterling Outsource Solution represents the pinnacle of UK-based BPO services. We act as the seamless extension of your business.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px">
+    <div class="card story-card">
+      <h2>Our Story</h2>
+      <p>Located in the heart of Stoke-on-Trent, England, Sterling Outsource Solution was founded on a simple principle: <strong>Every call matters</strong>. In an era where customer service is often rushed or automated, we believe in the power of professional, polite, and effective human interaction.</p>
+      <p>We specialize in providing dedicated dispatcher, supervisor, and call handling roles tailored primarily to the transport and service sectors, though our expertise extends to any industry requiring reliable 24/7 communication management.</p>
+
+      <div class="pillars">
+        <div class="pillar">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <h3>Our Mission</h3>
+          <p>To connect businesses to excellence by providing unparalleled communication support that feels indistinguishable from an in-house team.</p>
+        </div>
+        <div class="pillar">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <h3>Our Promise</h3>
+          <p>Strict adherence to Data Privacy (No Data Breach policies), ensuring your customers' information is treated with the utmost security.</p>
+        </div>
+        <div class="pillar">
+          <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <h3>Our Value</h3>
+          <p>Lower operational costs without sacrificing quality. 24/7 availability that allows your business to scale beyond limits.</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:12px">Why Choose a UK-Based BPO?</h2>
+      <p>Outsourcing doesn't have to mean compromising on quality or dealing with communication barriers. As a UK-based provider, we offer clear cultural alignment with Western businesses.</p>
+      <ul class="why-list">
+        <li><span class="check"></span><div><strong>Zero Language Barriers:</strong> Clear, professional English communication.</div></li>
+        <li><span class="check"></span><div><strong>Cultural Alignment:</strong> We understand the expectations of your local customers.</div></li>
+        <li><span class="check"></span><div><strong>Stringent Compliance:</strong> Operating under rigorous UK data protection standards.</div></li>
+        <li><span class="check"></span><div><strong>Advanced Tech Literacy:</strong> Native experience with Auto Cab 365, Cab 9, and Ghost.</div></li>
+      </ul>
+    </div>
+
+    <div style="text-align:center;margin-top:40px">
+      <a href="{{ url_for('appointment') }}" class="btn btn-primary">Book a Consultation</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

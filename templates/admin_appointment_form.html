@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Appointment — Admin{% endblock %}
+
+{% block head %}
+<style>
+  .form-page { max-width: 640px; margin: 0 auto; }
+  .form-page-header { margin-bottom: 28px; }
+  .form-page-header h1 { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold-light); }
+  .form-page-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .form-card { padding: 32px; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .back-link:hover { color: var(--gold); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section container form-page">
+  <a href="{{ url_for('admin_dashboard') }}" class="back-link">&larr; Back to dashboard</a>
+
+  <div class="form-page-header">
+    <h1>{{ 'Edit Appointment' if mode == 'edit' else 'Add New Appointment' }}</h1>
+    <p>{{ 'Update the details of this booking.' if mode == 'edit' else 'Manually create a booking, e.g. from a phone enquiry.' }}</p>
+  </div>
+
+  <div class="card form-card">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-input" value="{{ form_data.get('name', '') }}" required>
+          {% if errors.get('name') %}<div class="form-error">{{ errors.name }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Name</label>
+          <input type="text" name="company_name" class="form-input" value="{{ form_data.get('company_name', '') }}" required>
+          {% if errors.get('company_name') %}<div class="form-error">{{ errors.company_name }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:20px">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-input" value="{{ form_data.get('email', '') }}" required>
+          {% if errors.get('email') %}<div class="form-error">{{ errors.email }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-input" value="{{ form_data.get('phone', '') }}" required>
+          {% if errors.get('phone') %}<div class="form-error">{{ errors.phone }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:20px">
+        <div class="form-group">
+          <label class="form-label">Preferred Date</label>
+          <input type="date" name="date" class="form-input" value="{{ form_data.get('date', '') }}" required>
+          {% if errors.get('date') %}<div class="form-error">{{ errors.date }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Time</label>
+          <select name="time" class="form-select" required>
+            <option value="">Select a time...</option>
+            {% for slot in time_slots %}
+            <option value="{{ slot }}" {{ 'selected' if form_data.get('time') == slot else '' }}>{{ slot }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('time') %}<div class="form-error">{{ errors.time }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:20px">
+        <label class="form-label">Message / Notes (optional)</label>
+        <textarea name="message" class="form-textarea">{{ form_data.get('message', '') }}</textarea>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:28px">
+        <button type="submit" class="btn btn-primary">{{ 'Save Changes' if mode == 'edit' else 'Add Appointment' }}</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
