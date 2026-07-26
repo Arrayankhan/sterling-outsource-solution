@@ -286,6 +286,12 @@
     .page-header p { color: rgba(243,237,224,0.75); font-size: 18px; margin-top: 12px; max-width: 560px; margin-left: auto; margin-right: auto; position: relative; }
   </style>
   {% block head %}{% endblock %}
+  
+  <!-- Vercel Speed Insights -->
+  <script type="module">
+    import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2.0.0/dist/index.mjs';
+    injectSpeedInsights();
+  </script>
 </head>
 <body>
 
