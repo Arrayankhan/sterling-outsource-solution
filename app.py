@@ -20,7 +20,11 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 
 load_dotenv()  # reads .env locally; on Vercel, env vars come from the dashboard instead
+from flask import send_from_directory
 
+@app.route("/sitemap.xml")
+def sitemap():
+    return send_from_directory(".", "sitemap.xml", mimetype="application/xml")
 import db
 
 app = Flask(__name__)
