@@ -1,0 +1,12 @@
+{
+  "name": "sterling-outsource-solution",
+  "version": "1.0.0",
+  "description": "Sterling Outsource Solution - UK-based BPO call centre",
+  "private": true,
+  "scripts": {
+    "postinstall": "echo 'Dependencies installed successfully'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
